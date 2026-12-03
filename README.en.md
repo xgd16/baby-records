@@ -15,6 +15,7 @@
   <img alt="Go 1.25+" src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-offline-5A0FC8?logo=pwa&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-self--hosted-003B57?logo=sqlite&logoColor=white">
 </p>
 
@@ -75,7 +76,7 @@
 | Icons | RemixIcon (`@remixicon/react`) |
 | AI | DeepSeek (optional); local rule-based parser when no key is configured |
 | HTTPS | Auto-generated local CA and server certificate on first start |
-| Deployment | One Go binary + static assets, with a systemd unit |
+| Deployment | One Go binary + static assets, with a systemd unit and Docker Compose |
 
 ## Quick start
 
@@ -134,6 +135,30 @@ sudo cp -R . /opt/baby-records/
 sudo cp deploy/baby-records.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now baby-records
+```
+
+### Docker Compose
+
+Requires Docker 24+ and Compose v2.
+
+```bash
+cp docker.env.example .env
+# Set APP_SECRET in .env, for example: openssl rand -hex 32
+docker compose up -d --build
+```
+
+- App: `http://<host-ip>:8095`
+- HTTPS: `https://<host-ip>:8443`; certificates are generated on first start under `tls/` in the volume
+- SQLite, photos, and certificates live in the `baby-records-data` named volume
+- Logs: `docker compose logs -f`
+- Upgrade: `git pull && docker compose up -d --build`
+- Change ports: edit `APP_PORT` / `TLS_PORT` in `.env`
+
+The container runs as the non-root user `app` (UID 10001). If you switch to a bind mount
+(for example `./data:/data`), give the host directory to that UID first:
+
+```bash
+mkdir -p data && sudo chown -R 10001:10001 data
 ```
 
 ### Run separately
@@ -282,6 +307,8 @@ baby-records/
 │       └── public/          # manifest, Service Worker, icons, AVIF wasm
 ├── .github/workflows/       # release workflow: multi-platform build + upload
 ├── deploy/                  # systemd unit, deploy scripts, local config examples
+├── Dockerfile               # multi-stage build (frontend + Go + runtime)
+├── docker-compose.yml       # one-command startup with a named data volume
 ├── docs/                    # screenshots, API reference
 ├── scripts/                 # release packaging script
 ├── Makefile

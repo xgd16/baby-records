@@ -1,0 +1,42 @@
+name: baby-records
+
+services:
+  baby-records:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: baby-records:local
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${APP_PORT:-8095}:8080"
+      - "${TLS_PORT:-8443}:8443"
+    environment:
+      APP_ENV: "production"
+      APP_ADDR: ":8080"
+      APP_DB: "/data/app.db"
+      APP_UPLOAD_DIR: "/data/uploads"
+      APP_WEB_DIR: "/app/web"
+      APP_TIMEZONE: "${APP_TIMEZONE:-Asia/Shanghai}"
+      APP_SECRET: "${APP_SECRET:?set APP_SECRET in .env or the environment}"
+      APP_SEED_DEMO: "false"
+      APP_TOKEN_TTL: "720h"
+      APP_PHOTO_AVIF: "${APP_PHOTO_AVIF:-true}"
+      APP_TLS_ADDR: ":8443"
+      APP_TLS_DIR: "/data/tls"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      DEEPSEEK_BASE_URL: "${DEEPSEEK_BASE_URL:-https://api.deepseek.com}"
+      DEEPSEEK_MODEL: "${DEEPSEEK_MODEL:-deepseek-chat}"
+    volumes:
+      - baby-records-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  baby-records-data:

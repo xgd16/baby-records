@@ -15,6 +15,7 @@
   <img alt="Go 1.25+" src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-offline-5A0FC8?logo=pwa&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-self--hosted-003B57?logo=sqlite&logoColor=white">
 </p>
 
@@ -185,7 +186,7 @@
 | 图标 | RemixIcon（`@remixicon/react`） |
 | AI | DeepSeek（可选）；无 Key 时使用本地规则解析 |
 | HTTPS | 首次启动自动生成随机本地 CA 与服务器证书 |
-| 部署 | 单个 Go 二进制 + 静态文件；附带 systemd unit |
+| 部署 | 单个 Go 二进制 + 静态文件；附带 systemd unit 与 Docker Compose |
 
 ## 快速开始
 
@@ -243,6 +244,30 @@ sudo cp -R . /opt/baby-records/
 sudo cp deploy/baby-records.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now baby-records
+```
+
+### Docker Compose
+
+需要 Docker 24+ 和 Compose v2。
+
+```bash
+cp docker.env.example .env
+# 修改 .env 里的 APP_SECRET，例如：openssl rand -hex 32
+docker compose up -d --build
+```
+
+- 访问 `http://<主机IP>:8095`
+- HTTPS：`https://<主机IP>:8443`，证书在命名卷的 `tls/` 下，首次启动自动生成
+- 数据（SQLite / 照片 / 证书）保存在命名卷 `baby-records-data`
+- 查看日志：`docker compose logs -f`
+- 升级：`git pull && docker compose up -d --build`
+- 修改端口：编辑 `.env` 里的 `APP_PORT` / `TLS_PORT`
+
+容器以非 root 用户 `app`（UID 10001）运行。如果改用 bind mount
+（例如 `./data:/data`），需要先把主机目录交给该 UID：
+
+```bash
+mkdir -p data && sudo chown -R 10001:10001 data
 ```
 
 ### 分别启动
@@ -388,6 +413,8 @@ baby-records/
 │       └── public/          # PWA manifest、Service Worker、图标、AVIF wasm
 ├── .github/workflows/       # 发布工作流：多平台构建并上传 Release
 ├── deploy/                  # systemd unit、部署脚本、本地私有配置示例
+├── Dockerfile               # 多阶段构建（前端 + Go + 运行镜像）
+├── docker-compose.yml       # 一条命令启动，数据放在命名卷
 ├── docs/                    # 截图、API 文档
 ├── scripts/                 # 发布打包脚本
 ├── Makefile
