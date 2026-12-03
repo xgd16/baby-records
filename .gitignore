@@ -40,8 +40,9 @@ apps/api/data/
 *.backup
 
 # ---- 构建产物 ----
-apps/api/dist/
-apps/web/dist/
+/apps/api/dist/
+/apps/web/dist/
+/dist/
 node_modules/
 **/node_modules/
 coverage/

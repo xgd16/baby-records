@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ef6248.svg"></a>
+  <a href="https://github.com/xgd16/baby-records/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/xgd16/baby-records?display_name=tag&sort=semver"></a>
   <img alt="Go 1.25+" src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-offline-5A0FC8?logo=pwa&logoColor=white">
@@ -101,6 +102,39 @@ Password: admin123
 
 > These credentials are for local development only. A device deployment starts as an
 > empty instance and shows the setup page on first visit.
+
+### Prebuilt binaries
+
+No Go or Node install needed. Download the archive for your platform from
+[Releases](https://github.com/xgd16/baby-records/releases):
+
+| Platform | File |
+| --- | --- |
+| Linux x86_64 | `baby-records_*_linux_amd64.tar.gz` |
+| Linux ARM64 | `baby-records_*_linux_arm64.tar.gz` |
+| macOS Intel | `baby-records_*_darwin_amd64.tar.gz` |
+| macOS Apple Silicon | `baby-records_*_darwin_arm64.tar.gz` |
+| Windows x86_64 | `baby-records_*_windows_amd64.zip` |
+
+```bash
+tar -xzf baby-records_1.0.0_linux_amd64.tar.gz
+cd baby-records_1.0.0_linux_amd64
+cp .env.example .env
+# At minimum, change APP_SECRET
+./baby-records
+```
+
+Open `http://<IP>:8095`; the first start generates HTTPS certificates under `data/tls`.
+
+Install as a systemd service (Linux):
+
+```bash
+sudo mkdir -p /opt/baby-records
+sudo cp -R . /opt/baby-records/
+sudo cp deploy/baby-records.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now baby-records
+```
 
 ### Run separately
 
@@ -224,7 +258,13 @@ make test        # go test (tests live in apps/api/tests) + TypeScript type chec
 make build-local # binary for the current platform
 make build       # linux/arm64 cross-compile
 make lint        # go vet + oxlint
+
+# Build one release package locally (requires apps/web/dist)
+./scripts/package-release.sh 1.0.0 linux amd64
 ```
+
+Publishing a `v*` tag and a GitHub Release triggers Actions to build
+Linux / macOS / Windows packages and upload them to the Release.
 
 ## Project layout
 
@@ -240,8 +280,10 @@ baby-records/
 │       ├── components/      # today, timeline, album, reports, family, quick log, AI
 │       ├── lib/             # API client, cache, formatting, photo helpers
 │       └── public/          # manifest, Service Worker, icons, AVIF wasm
+├── .github/workflows/       # release workflow: multi-platform build + upload
 ├── deploy/                  # systemd unit, deploy scripts, local config examples
 ├── docs/                    # screenshots, API reference
+├── scripts/                 # release packaging script
 ├── Makefile
 ├── LICENSE
 └── README.md

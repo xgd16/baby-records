@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ef6248.svg"></a>
+  <a href="https://github.com/xgd16/baby-records/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/xgd16/baby-records?display_name=tag&sort=semver"></a>
   <img alt="Go 1.25+" src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-offline-5A0FC8?logo=pwa&logoColor=white">
@@ -212,6 +213,38 @@ make dev
 > 这组账号只用于本地开发。部署到设备时默认是空实例，首次打开会进入初始化页，
 > 由你创建管理员和宝宝档案。
 
+### 使用预编译版本
+
+不想安装 Go / Node？从 [Releases](https://github.com/xgd16/baby-records/releases) 下载对应平台的压缩包：
+
+| 平台 | 文件 |
+| --- | --- |
+| Linux x86_64 | `baby-records_*_linux_amd64.tar.gz` |
+| Linux ARM64 | `baby-records_*_linux_arm64.tar.gz` |
+| macOS Intel | `baby-records_*_darwin_amd64.tar.gz` |
+| macOS Apple Silicon | `baby-records_*_darwin_arm64.tar.gz` |
+| Windows x86_64 | `baby-records_*_windows_amd64.zip` |
+
+```bash
+tar -xzf baby-records_1.0.0_linux_amd64.tar.gz
+cd baby-records_1.0.0_linux_amd64
+cp .env.example .env
+# 至少修改 .env 里的 APP_SECRET
+./baby-records
+```
+
+访问 `http://<IP>:8095`；首次启动会自动在 `data/tls` 生成 HTTPS 证书。
+
+部署成 systemd 服务（Linux）：
+
+```bash
+sudo mkdir -p /opt/baby-records
+sudo cp -R . /opt/baby-records/
+sudo cp deploy/baby-records.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now baby-records
+```
+
 ### 分别启动
 
 ```bash
@@ -331,7 +364,13 @@ make test        # go test（后端测试统一在 apps/api/tests）+ tsc 类型
 make build-local # 本机平台二进制
 make build       # linux/arm64 交叉编译
 make lint        # go vet + oxlint
+
+# 本地生成某个平台的发布包（需要先构建 apps/web/dist）
+./scripts/package-release.sh 1.0.0 linux amd64
 ```
+
+推送 `v*` 标签并发布 Release 后，GitHub Actions 会自动构建
+Linux / macOS / Windows 的预编译包并上传到 Release。
 
 ## 项目结构
 
@@ -347,8 +386,10 @@ baby-records/
 │       ├── components/      # 今日、时间线、相册、统计、家庭、快速记录、AI
 │       ├── lib/             # API client、缓存、格式化、图片处理
 │       └── public/          # PWA manifest、Service Worker、图标、AVIF wasm
+├── .github/workflows/       # 发布工作流：多平台构建并上传 Release
 ├── deploy/                  # systemd unit、部署脚本、本地私有配置示例
 ├── docs/                    # 截图、API 文档
+├── scripts/                 # 发布打包脚本
 ├── Makefile
 ├── LICENSE
 └── README.md
