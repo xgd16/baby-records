@@ -1,0 +1,51 @@
+# ---- 操作系统 / 编辑器 ----
+.DS_Store
+**/.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---- 本地配置与密钥（开源前务必保持忽略）----
+# 任意层级的 .env / .env.local / .env.production ...，只放行示例文件
+.env
+.env.*
+!.env.example
+!*.env.example
+# 本机私有部署参数：真实设备 IP、主机名、SSH 密码等
+deploy/local.env
+# 本地 HTTPS CA 与服务器私钥
+deploy/tls/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# ---- 运行时数据 / 数据库（含宝宝记录、照片、密码哈希）----
+apps/api/data/
+/data/
+**/uploads/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+
+# ---- 构建产物 ----
+apps/api/dist/
+apps/web/dist/
+node_modules/
+**/node_modules/
+coverage/
+*.log
+
+# ---- Go ----
+apps/api/.env

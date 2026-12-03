@@ -1,0 +1,21 @@
+[Unit]
+Description=小芽 · 宝宝手账 (baby-records)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/user/code/baby-records
+EnvironmentFile=-/home/user/code/baby-records/baby-records.env
+ExecStart=/home/user/code/baby-records/baby-records
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/user/code/baby-records/data
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

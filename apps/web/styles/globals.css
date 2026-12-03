@@ -1,0 +1,491 @@
+@import "tailwindcss";
+
+/* 主题令牌：把下面的 CSS 变量映射为 Tailwind 的 color/font/radius/shadow 工具类。 */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-coral-strong: var(--coral-strong);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-sage-strong: var(--sage-strong);
+  --color-butter: var(--butter);
+  --color-butter-soft: var(--butter-soft);
+  --color-butter-strong: var(--butter-strong);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-sky-strong: var(--sky-strong);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+
+  --font-display: "Smiley Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  --radius-card: 24px;
+  --shadow-soft: 0 8px 24px rgb(var(--shadow-color) / 0.06);
+}
+
+/* 默认亮色主题：定义小芽的调色板与基础变量。 */
+:root {
+  --paper: #fff9f0;
+  --surface: #ffffff;
+  --ink: #2b2723;
+  --muted: #766c62;
+  --coral: #f27059;
+  --coral-soft: #ffe9e1;
+  --coral-strong: #b23c28;
+  --sage: #6fa58c;
+  --sage-soft: #e8f2ed;
+  --sage-strong: #3d6f56;
+  --butter: #f6c453;
+  --butter-soft: #fff4d6;
+  --butter-strong: #7d5a0e;
+  --sky: #7fb7c9;
+  --sky-soft: #e6f3f6;
+  --sky-strong: #356b7d;
+  --line: #ede3d6;
+  --danger: #d9534f;
+  --shadow-color: 80 50 30;
+  color-scheme: light;
+
+  /* Ant Design Mobile（手机端）— 接到小芽的色板上 */
+  --adm-color-primary: var(--coral);
+  --adm-color-success: var(--sage);
+  --adm-color-warning: var(--butter);
+  --adm-color-danger: var(--danger);
+  --adm-color-text: var(--ink);
+  --adm-color-text-secondary: var(--muted);
+  --adm-color-weak: var(--muted);
+  --adm-color-light: #b5aa9d;
+  --adm-color-border: var(--line);
+  --adm-color-background: var(--surface);
+  --adm-color-box: #f7f0e6;
+  --adm-color-fill-content: #f7f0e6;
+  --adm-color-white: #ffffff;
+  --adm-color-text-light-solid: #ffffff;
+  --adm-color-text-dark-solid: var(--ink);
+  --adm-font-family: var(--font-body);
+  --adm-font-size-main: 14px;
+  --adm-radius-s: 10px;
+  --adm-radius-m: 14px;
+  --adm-radius-l: 18px;
+}
+
+/* 夜间主题：覆盖同一组变量，页面结构不变即可切换配色。 */
+[data-theme="night"] {
+  --paper: #171418;
+  --surface: #221e23;
+  --ink: #f4ede4;
+  --muted: #a79e96;
+  --coral: #ff8a72;
+  --coral-soft: #3a2624;
+  --coral-strong: #ffb3a1;
+  --sage: #8fc3aa;
+  --sage-soft: #23322c;
+  --sage-strong: #a9d9c2;
+  --butter: #e8b85c;
+  --butter-soft: #3a3122;
+  --butter-strong: #f3d27f;
+  --sky: #8ec5d4;
+  --sky-soft: #223238;
+  --sky-strong: #a9dce8;
+  --line: #332c33;
+  --danger: #ff7b72;
+  --shadow-color: 0 0 0;
+  color-scheme: dark;
+
+  --adm-color-light: #6b616b;
+  --adm-color-box: #2b262c;
+  --adm-color-fill-content: #2b262c;
+}
+
+/* 全局基础样式：统一盒模型、页面底色与正文字体。 */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  transition: background-color 240ms ease, color 240ms ease;
+  min-height: 100dvh;
+}
+
+/* 宽屏上给纸张一点暖色晕染，避免大面积留白显得空。 */
+@media (min-width: 768px) {
+  body {
+    background-image:
+      radial-gradient(circle at 8% 4%, rgb(242 112 89 / 0.07), transparent 32rem),
+      radial-gradient(circle at 96% 10%, rgb(111 165 140 / 0.08), transparent 28rem);
+    background-attachment: fixed;
+  }
+}
+
+[data-theme="night"] body {
+  background-image:
+    radial-gradient(circle at 8% 4%, rgb(255 138 114 / 0.05), transparent 32rem),
+    radial-gradient(circle at 96% 10%, rgb(143 195 170 / 0.05), transparent 28rem);
+}
+
+/* 纸张颗粒质感：固定铺满视口的透明噪点层，不拦截点击。 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* 通用外观：展示字体、卡片与表单字段的基础样式。 */
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgb(var(--shadow-color) / 0.06);
+}
+
+.card-flat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.field {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  padding: 12px 14px;
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field:focus {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgb(242 112 89 / 0.14);
+}
+
+.field::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8178' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+}
+
+/* 手机端的 antd-mobile 控件套进小芽的输入框外观 */
+.field-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 47px;
+  text-align: left;
+}
+
+.field-button > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field-button:disabled {
+  opacity: 0.6;
+}
+
+/* antd-mobile 输入框/文本域对齐小芽字段外观，并统一聚焦态。 */
+.adm-input.field,
+.adm-text-area.field {
+  --font-size: 15px;
+  --placeholder-color: var(--muted);
+  min-height: 47px;
+}
+
+.adm-text-area.field {
+  min-height: 84px;
+}
+
+.adm-text-area.field .adm-text-area-element {
+  min-height: 58px;
+}
+
+.adm-input.field:focus-within,
+.adm-text-area.field:focus-within {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgb(242 112 89 / 0.14);
+}
+
+/* iOS Safari 聚焦字号小于 16px 的输入框会自动放大页面，这里统一兜底 */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* antd 弹窗标题跟小芽的展示字体对齐 */
+.ant-modal-confirm-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.ant-modal-confirm-content {
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* 手机端 antd-mobile 选择器 / 对话框 */
+body .adm-popup-body {
+  border-radius: 20px 20px 0 0;
+}
+
+body .adm-picker-popup .adm-popup-body {
+  border-radius: 20px 20px 0 0;
+}
+
+/* 响应式：宽屏下把底部弹层收敛为居中的固定宽度，避免铺满拉伸。 */
+@media (min-width: 481px) {
+  body .adm-popup-body-position-bottom,
+  body .adm-popup-body-position-top {
+    left: 50%;
+    width: 480px;
+    margin-left: -240px;
+  }
+}
+
+.adm-picker-header {
+  padding: 6px 8px;
+}
+
+.adm-picker-header-button {
+  color: var(--coral-strong);
+  font-weight: 600;
+}
+
+/* 应用内对话框：统一圆角、宽度与标题/正文排版。 */
+.app-dialog {
+  --adm-center-popup-border-radius: 24px;
+  --adm-center-popup-max-width: min(420px, calc(100vw - 40px));
+  --adm-center-popup-min-width: min(300px, calc(100vw - 40px));
+}
+
+.app-dialog .adm-center-popup-wrap {
+  width: min(420px, calc(100vw - 40px));
+}
+
+.app-dialog .adm-dialog-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.app-dialog .adm-dialog-content {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.app-dialog .adm-dialog-footer .adm-dialog-action-row > .adm-dialog-button {
+  font-size: 15px;
+}
+
+.app-dialog .adm-dialog-footer .adm-dialog-action-row > .adm-dialog-button-bold {
+  font-weight: 600;
+}
+
+.app-dialog-danger .adm-dialog-button-bold {
+  color: var(--danger);
+}
+
+/* 按钮与按压反馈：主按钮、幽灵按钮及轻量的按压缩放。 */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  font-weight: 600;
+  padding: 0 20px;
+  transition: transform 140ms ease, filter 140ms ease;
+  box-shadow: 0 8px 18px rgb(242 112 89 / 0.24);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 0 16px;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.btn-ghost:active {
+  transform: scale(0.97);
+  background: var(--coral-soft);
+}
+
+.tap {
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.tap:active {
+  transform: scale(0.97);
+}
+
+/* antd / antd-mobile 给所有 <a> 设了链接色，会盖掉 Tailwind 的选中态。
+   导航链接按 aria-current 显式区分选中 / 未选中。 */
+.nav-link {
+  color: var(--muted);
+}
+
+.nav-link:hover {
+  color: var(--ink);
+}
+
+.nav-link[aria-current="page"] {
+  color: var(--coral);
+}
+
+/* 滚动条与安全区：隐藏原生滚动条，并为全面屏底部留出安全区。 */
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.safe-bottom {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* 相册长按多选：别让 iOS 弹出图片菜单或选中文字 */
+.photo-tile {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+/* 动画关键帧：淡入上移、呼吸光圈与轮播画面的缓慢放大。 */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(242 112 89 / 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgb(242 112 89 / 0);
+  }
+}
+
+@keyframes slideshow-kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* 动画工具类：轮播放大、呼吸效果与子元素依次淡入。 */
+.slideshow-kenburns {
+  animation: slideshow-kenburns 10s ease-out both;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.animate-breathe {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.stagger > * {
+  animation: fade-up 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 200ms;
+}
+
+/* 响应式/无障碍：系统要求减少动效时，把动画与过渡压缩到最短。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}

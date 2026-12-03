@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>小芽 · 宝宝手账</title>
+    <meta name="description" content="宝宝喂养、睡眠与成长记录。" />
+    <meta name="application-name" content="小芽" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="小芽" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta
+      name="theme-color"
+      content="#FFF9F0"
+    />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="icon"
+      href="/icons/icon-192.png"
+      sizes="192x192"
+      type="image/png"
+    />
+    <link
+      rel="icon"
+      href="/icons/icon-512.png"
+      sizes="512x512"
+      type="image/png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/apple-touch-icon.png?v=3"
+      sizes="180x180"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/icons/icon-192-opaque.png"
+      sizes="192x192"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/icons/icon-512-opaque.png"
+      sizes="512x512"
+    />
+    <script>
+      try {
+        var saved = localStorage.getItem("baby-theme-mode");
+        var hour = new Date().getHours();
+        var dark =
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme;
+        if (saved === "day" || saved === "night") {
+          theme = saved;
+        } else if (saved === "auto") {
+          theme = hour >= 20 || hour < 7 ? "night" : "day";
+        } else {
+          // 默认跟随系统；首次访问也能避免先闪一下浅色。
+          theme = dark ? "night" : "day";
+        }
+        if (theme === "night") document.documentElement.dataset.theme = "night";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute(
+            "content",
+            theme === "night" ? "#171418" : "#FFF9F0",
+          );
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // 如果构建资源加载失败（离线缓存缺失、发版竞态、网络错误），
+      // React 永远不会挂载，页面会是一片空白。这里兜底成可读的提示页。
+      window.setTimeout(function () {
+        var root = document.getElementById("root");
+        if (!root || root.childElementCount > 0) return;
+        document.body.innerHTML =
+          '<style>' +
+          'html,body{margin:0;min-height:100%;background:#FFF9F0;color:#2B2723;}' +
+          'body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif;}' +
+          '.boot{min-height:100dvh;display:grid;place-items:center;padding:32px 24px;box-sizing:border-box;}' +
+          '.boot main{max-width:320px;text-align:center;}' +
+          '.boot .mark{width:72px;height:72px;margin:0 auto 20px;border-radius:24px;display:grid;place-items:center;background:#FFE9E1;color:#F27059;font-size:32px;}' +
+          '.boot h1{margin:0 0 8px;font-size:20px;}' +
+          '.boot p{margin:0 0 24px;font-size:13px;line-height:1.7;color:#766C62;}' +
+          '.boot button{appearance:none;border:0;border-radius:999px;padding:12px 28px;background:#F27059;color:#fff;font-size:14px;font-weight:600;}' +
+          '@media (prefers-color-scheme:dark){html,body{background:#171418;color:#F5EFE8;}.boot .mark{background:#2A2328;}.boot p{color:#A79E95;}}' +
+          '</style>' +
+          '<div class="boot"><main><div class="mark">🌱</div>' +
+          '<h1>页面没有正常加载</h1>' +
+          '<p>可能是离线缓存还没准备好，或刚更新过版本。联网后重试一次。</p>' +
+          '<button onclick="location.reload()">重新加载</button></main></div>';
+      }, 6000);
+    </script>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>
